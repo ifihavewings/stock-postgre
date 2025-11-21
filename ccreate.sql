@@ -17,11 +17,9 @@ CREATE TABLE companies (
 
 -- 为 companies 表添加收藏字段
 ALTER TABLE companies 
-ADD COLUMN is_favorited INTEGER DEFAULT 0 
-CHECK (is_favorited IN (0, 1));
-
--- 为 is_favorited 字段添加注释
-COMMENT ON COLUMN companies.is_favorited IS '是否收藏：0-未收藏，1-已收藏';
+ADD COLUMN is_favorite INTEGER DEFAULT 0 CHECK (is_favorite IN (0, 1));
+-- 为 is_favorite 字段添加注释
+COMMENT ON COLUMN companies.is_favorite IS '是否收藏：0-未收藏，1-已收藏';
 
 -- 每日股票交易数据表（适配东方财富A股行情主要字段）
 CREATE TABLE daily_stock_data (

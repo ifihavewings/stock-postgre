@@ -49,6 +49,32 @@ SELECT * FROM companies LIMIT 10;
 # 统计行数
 SELECT COUNT(*) FROM companies;
 
+# 添加收藏字段（0表示未收藏，1表示收藏）
+ALTER TABLE companies 
+ADD COLUMN is_favorite INTEGER DEFAULT 0 CHECK (is_favorite IN (0, 1));
+
+# 确保所有现有记录默认为0（未收藏）
+UPDATE companies SET is_favorite = 0 WHERE is_favorite IS NULL;
+
+# 查看更新后的表结构
+\d companies
+
+# 收藏操作示例
+-- 收藏股票
+UPDATE companies SET is_favorite = 1 WHERE stock_code = '000001';
+
+-- 取消收藏
+UPDATE companies SET is_favorite = 0 WHERE stock_code = '000001';
+
+-- 查询所有收藏的股票
+SELECT * FROM companies WHERE is_favorite = 1;
+
+-- 查询未收藏的股票
+SELECT * FROM companies WHERE is_favorite = 0;
+
+-- 统计收藏数量
+SELECT COUNT(*) FROM companies WHERE is_favorite = 1;
+
 # 退
 
 
