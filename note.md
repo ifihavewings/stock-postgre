@@ -19,6 +19,12 @@ ALTER USER sv WITH PASSWORD 'sv';
 # 选择数据库
 psql -d sv
 
+# 连接到股票数据库
+\c stock
+
+# 查看股票数据库中的表
+\dt
+
 # 查看所有数据表
 \dt
 

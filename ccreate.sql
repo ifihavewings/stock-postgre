@@ -26,27 +26,61 @@ CREATE TABLE daily_stock_data (
     record_id SERIAL PRIMARY KEY,               -- 记录ID
     stock_code VARCHAR(10) REFERENCES companies(stock_code), -- 股票代码（f12）
     trading_date DATE NOT NULL,                 -- 交易日期
-    opening_price NUMERIC(12,4),                -- 开盘价（f18）
+    opening_price NUMERIC(12,4),                -- 开盘价（f17）
     highest_price NUMERIC(12,4),                -- 最高价（f15）
     lowest_price NUMERIC(12,4),                 -- 最低价（f16）
     closing_price NUMERIC(12,4),                -- 收盘价/最新价（f2）
-    previous_closing_price NUMERIC(12,4),       -- 昨收价（可留空，后续补充）
-    price_change NUMERIC(12,4),                 -- 涨跌额（f3）
-    price_change_percentage NUMERIC(8,4),       -- 涨跌幅%（f4）
+    previous_closing_price NUMERIC(12,4),       -- 昨收价（f18）
+    price_change NUMERIC(12,4),                 -- 涨跌额（f4）
+    price_change_percentage NUMERIC(8,4),       -- 涨跌幅%（f3）
     trading_volume BIGINT,                      -- 成交量（f5）
     trading_amount NUMERIC(18,2),               -- 成交额（f6）
-    turnover_rate NUMERIC(8,4),                 -- 换手率%（f23）
-    pe_ratio NUMERIC(12,4),                     -- 市盈率（f115）
-    pb_ratio NUMERIC(12,4),                     -- 市净率（f167）
-    total_market_value NUMERIC(18,4),           -- 总市值（f116）
-    circulating_market_value NUMERIC(18,4),     -- 流通市值（f117）
+    turnover_rate NUMERIC(8,4),                 -- 换手率%（f8）
+    
+    -- 核心技术指标（新增）
+    pe_ratio_dynamic NUMERIC(12,4),             -- 动态市盈率（f9）⭐核心指标
+    pe_ratio_static NUMERIC(12,4),              -- 静态市盈率（f115）
+    pe_ratio_ttm NUMERIC(12,4),                 -- 滚动TTM市盈率（f39）⭐核心指标
+    pb_ratio NUMERIC(12,4),                     -- 市净率PB（f23）
+    ps_ratio_ttm NUMERIC(12,4),                 -- 市销率TTM（f27）
+    
+    -- 财务指标（新增）
+    eps NUMERIC(12,4),                          -- 每股收益EPS（f33）
+    book_value_per_share NUMERIC(12,4),         -- 每股净资产（f34）
+    cash_flow_per_share NUMERIC(12,4),          -- 每股现金流（f35）
+    dividend_yield NUMERIC(8,4),                -- 股息率%（f40）
+    current_ratio NUMERIC(8,4),                 -- 流动比率（f37）
+    quick_ratio NUMERIC(8,4),                   -- 速动比率（f38）
+    debt_ratio NUMERIC(8,4),                    -- 负债率%（f36）
+    
+    -- 市场表现指标（新增）
+    amplitude NUMERIC(8,4),                     -- 振幅%（f7）
+    price_momentum NUMERIC(8,4),                -- 涨速%（f22）
+    volume_ratio NUMERIC(8,4),                  -- 量比（f10）
+    five_minute_change NUMERIC(8,4),            -- 5分钟涨跌（f11）
+    
+    -- 市值相关
+    total_market_value NUMERIC(18,4),           -- 总市值（f20）
+    circulating_market_value NUMERIC(18,4),     -- 流通市值（f21）
     total_shares NUMERIC(18,4),                 -- 总股本（f113）
     circulating_shares NUMERIC(18,4),           -- 流通股本（f114）
-    volume_ratio NUMERIC(8,4),                  -- 量比（可留空，后续补充）
-    price_to_sales_ratio NUMERIC(12,4),         -- 市销率（可留空，后续补充）
-    price_to_sales_ratio_ttm NUMERIC(12,4),     -- 市销率TTM（可留空，后续补充）
-    floating_shares NUMERIC(18,4),              -- 流通股本（冗余，兼容旧表结构）
-    free_float_shares NUMERIC(18,4),            -- 自由流通股本（可留空，后续补充）
+    market_cap_rank INTEGER,                    -- 总市值排名（f19）
+    
+    -- 涨跌停价格
+    upper_limit NUMERIC(12,4),                  -- 涨停价（f24）
+    lower_limit NUMERIC(12,4),                  -- 跌停价（f25）
+    
+    -- 系统字段
+    api_timestamp VARCHAR(20),                  -- API时间戳（f26）
+    trading_status INTEGER,                     -- 交易状态（f1）
     record_creation_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- 记录创建时间
+    record_update_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP   -- 记录更新时间
+);
+
+-- 为新字段添加注释
+COMMENT ON COLUMN daily_stock_data.pe_ratio_dynamic IS '动态市盈率-最重要的估值指标';
+COMMENT ON COLUMN daily_stock_data.pe_ratio_ttm IS 'TTM市盈率-基于过去12个月数据';
+COMMENT ON COLUMN daily_stock_data.eps IS '每股收益-盈利能力核心指标';
+COMMENT ON COLUMN daily_stock_data.pb_ratio IS '市净率-资产估值指标';
     record_update_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP   -- 记录更新时间
 );
